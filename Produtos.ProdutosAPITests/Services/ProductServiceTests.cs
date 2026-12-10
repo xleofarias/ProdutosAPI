@@ -21,26 +21,42 @@ namespace ProdutosAPITests.Services
         private readonly Mock<ISendEndpoint> _mockSendEndpoint;
         private readonly Mock<ISendEndpointProvider> _mockSendEndpointProvider;
         private readonly Mock<ILogger<ProductService>>_logger;
-        private readonly Mock<IConfiguration> _mockConfiguration;
-        private readonly ProductService _service;
 
         public ProductServiceTests()
         {
             _mockRepo = new Mock<IProductRepository>();
             _mockCache = new Mock<IDistributedCache>();
+
             _mockSendEndpoint = new Mock<ISendEndpoint>();
             _mockSendEndpointProvider = new Mock<ISendEndpointProvider>();
+
             _logger = new Mock<ILogger<ProductService>>();
+
             _mockSendEndpointProvider.Setup(x => x.GetSendEndpoint(It.IsAny<Uri>()))
                 .ReturnsAsync(_mockSendEndpoint.Object);
-            _mockConfiguration = new Mock<IConfiguration>();
-            _service = new ProductService(_mockRepo.Object, _mockCache.Object, _logger.Object, _mockSendEndpointProvider.Object, _mockConfiguration.Object);
+        }
+
+        private ProductService CreateService(bool cacheEnabled = false){
+            var configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>{
+                    ["Cache:Enabled"] = cacheEnabled.ToString()
+                })
+                .Build();
+
+            return new ProductService(_mockRepo.Object,
+                        _mockCache.Object,
+                        _logger.Object,
+                        _mockSendEndpointProvider.Object, 
+                        configuration
+                    );
         }
         
         [Fact]
         public async Task GetByIdAsync_ShouldReturnDto_WhenProductExists() 
         {
             // Arrange - Preparação
+            var service = CreateService();
+
             var product = new Product {Id = 1, Name = "Nescau", Price = 3.0m, Quantity = 1};
 
             // Serializa para Byte[] (como o Redis guarda de verdade)
@@ -56,7 +72,7 @@ namespace ProdutosAPITests.Services
             _mockRepo.Setup(r => r.GetByFindAsync(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(product);
 
             //Act - Ação/
-            var produto = await _service.GetByFindAsync(p => p.Id == 1);
+            var produto = await service.GetByFindAsync(p => p.Id == 1);
 
             //Assert - Verificação
             Assert.NotNull(produto);
@@ -68,11 +84,14 @@ namespace ProdutosAPITests.Services
         [Fact]
         public async Task GetByIdAsync_ShouldThrowException_WhenProductDoesNotExist() 
         {
+            // Arrange
+            var service = CreateService();
+
             //Configurar o simulado
             _mockRepo.Setup(r => r.GetByFindAsync(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync((Product?)null);
 
             //Act - Ação & Assert - Verificação
-            await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.GetByFindAsync(p => p.Id == 99));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => service.GetByFindAsync(p => p.Id == 99));
 
             // Confirmar se o método foi chamado
             _mockRepo.Verify(r => r.GetByFindAsync(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -81,6 +100,10 @@ namespace ProdutosAPITests.Services
         [Fact]
         public async Task GetAllAsync_ShouldReturnFromCache_WhenCacheExists()
         {
+
+            //Arrange
+            var service = CreateService(true);
+
             //Configurar o que dever se simulado
             var productsFake = new List<Product> {
                 new Product { Id = 1, Name = "Nescau", Price = 2.0m, Quantity = 1 },
@@ -92,10 +115,10 @@ namespace ProdutosAPITests.Services
             var bytes = Encoding.UTF8.GetBytes(json);
 
             _mockCache.Setup(c => c.GetAsync(
-                    "List_Products",
-                    It.IsAny<CancellationToken>())).ReturnsAsync(bytes);
+            "List:Products",
+            It.IsAny<CancellationToken>())).ReturnsAsync(bytes);
 
-            var result = await _service.GetAllAsync();
+            var result = await service.GetAllAsync();
 
             //Assert
             Assert.NotNull(result);
@@ -107,6 +130,9 @@ namespace ProdutosAPITests.Services
         [Fact]
         public async Task CreateAsync_ShouldReturnDto_WhenProductIsValid()
         {
+            // Arrange
+            var service = CreateService();
+
             //Configurar o que dever se simulado
             _mockRepo.Setup(r => r.CreateAsync(It.IsAny<Product>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Product { Id = 1, Name = "Nescau", Quantity= 10, Price= 5.50m });
@@ -114,7 +140,7 @@ namespace ProdutosAPITests.Services
             var requestDto = new ProductDTO { Name = "Nescau", Quantity = 10, Price = 5.50m };
 
             //Act - Ação
-            var produto = await _service.CreateAsync(requestDto);
+            var produto = await service.CreateAsync(requestDto);
 
             // Assert - Verificação
             Assert.NotNull(produto);
@@ -131,6 +157,8 @@ namespace ProdutosAPITests.Services
         public async Task CreateAsync_ShouldThrowException_WhenNameAlreadyExists()
         {
             // Arrange - Preparação
+            var service = CreateService();
+
             var productExisting = new Product { Name = "Nescau", Price = 4.0m, Quantity = 2 };
 
             _mockRepo.Setup(r => r.GetByFindAsync(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(productExisting);
@@ -138,7 +166,7 @@ namespace ProdutosAPITests.Services
             var requestDTO = new ProductDTO { Name = "Nescau", Price = 5.0m, Quantity = 3 };
 
             //Act - Ação
-            var ex = await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateAsync(requestDTO));
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() => service.CreateAsync(requestDTO));
 
             Assert.Equal("Já existe um produto com esse nome cadastrado", ex.Message);
 
