@@ -4,8 +4,11 @@ WORKDIR /src
 
 # Copia apenas arquivos necessários para cache
 COPY *.sln .
+COPY Directory.Packages.props .
 COPY ./Produtos.ProdutosAPI/ProdutosAPI.csproj ./Produtos.ProdutosAPI/
-RUN dotnet restore ./Produtos.ProdutosAPI/ProdutosAPI.csproj 
+COPY ./Produtos.Contracts/Contracts.csproj ./Produtos.Contracts/
+
+RUN dotnet restore ./Produtos.ProdutosAPI/ProdutosAPI.csproj
 
 # Copia tudo pro container
 COPY . .

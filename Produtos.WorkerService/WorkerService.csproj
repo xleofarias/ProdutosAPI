@@ -8,11 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DotNetEnv" Version="3.2.0" />
-    <PackageReference Include="MassTransit" Version="8.*" />
-    <PackageReference Include="MassTransit.Azure.ServiceBus.Core" Version="8.*" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.3" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="DotNetEnv"/>
+    <PackageReference Include="MassTransit"/>
+    <PackageReference Include="MassTransit.Azure.ServiceBus.Core"  />
+    <PackageReference Include="MassTransit.RabbitMQ" />
+    <PackageReference Include="Microsoft.Extensions.Hosting"/>
   </ItemGroup>
 
   <ItemGroup>
