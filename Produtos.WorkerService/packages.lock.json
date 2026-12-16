@@ -29,13 +29,13 @@
       },
       "MassTransit.Azure.ServiceBus.Core": {
         "type": "Direct",
-        "requested": "[8.5.12, )",
-        "resolved": "8.5.12",
-        "contentHash": "PRRkjGHBZ6xUv5Ulmr70NHtC0pKN2GRk2aZDmMcxTzG+Ibx75CnLJ/CNerwFwqN6dkuEKexK+4hdQGOqF6OrBQ==",
+        "requested": "[9.3.0, )",
+        "resolved": "9.3.0",
+        "contentHash": "iOEiwkiHGspluXXlfl4omH8XCPDsjUQAZuEcd0wn2Tv5mOj/kn009cTU9Jo2yAvTQ2LWQc6qmOV8LHwHAkZblQ==",
         "dependencies": {
           "Azure.Identity": "1.21.0",
           "Azure.Messaging.ServiceBus": "7.21.0",
-          "MassTransit": "8.5.12"
+          "MassTransit": "9.3.0"
         }
       },
       "MassTransit.RabbitMQ": {
