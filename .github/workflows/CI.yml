@@ -30,7 +30,7 @@ jobs:
 
     # 3. Baixa as dependências (pacotes NuGet)
     - name: Restore dependencies
-      run: dotnet restore
+      run: dotnet restore --locked-mode
 
     # 4. Compila em modo Release
     - name: Build
