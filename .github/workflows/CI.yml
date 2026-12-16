@@ -77,7 +77,7 @@ jobs:
     # 10. Aponta o Container App pra imagem recém-publicada (só fora de pull_request)
     - name: Deploy no Container App
       if: github.event_name != 'pull_request'
-      uses: azure/cli@v2
+      uses: azure/cli@v3
       with:
         azcliversion: latest
         inlineScript: |
