@@ -20,7 +20,7 @@ jobs:
 
     steps:
     # 1. Baixa o código do repositório pra dentro da máquina
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     # 2. Instala o SDK do .NET (versão alinhada ao projeto: .NET 10)
     - name: Setup .NET
