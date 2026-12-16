@@ -4,7 +4,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageVersion Include="MassTransit" Version="8.5.12" />
+        <PackageVersion Include="MassTransit" Version="9.3.0" />
         <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" />
         <PackageVersion Include="MassTransit.Azure.ServiceBus.Core" Version="8.5.12" />
         <PackageVersion Include="coverlet.collector" Version="6.0.0" />
