@@ -9,10 +9,7 @@ namespace ProdutosAPI.Extensions
     {
         private readonly string _jwtKey;
 
-        public Token(IConfiguration configuration)
-        {
-            _jwtKey = configuration["Jwt:Key"];
-        }
+        public Token(IConfiguration configuration) => _jwtKey = configuration["Jwt:Key"];
 
         public Token() { }
 

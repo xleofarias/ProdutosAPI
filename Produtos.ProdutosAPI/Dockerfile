@@ -3,9 +3,15 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copia apenas arquivos necessários para cache
-COPY *.sln .
+COPY Directory.Packages.props .
+
 COPY ./Produtos.ProdutosAPI/ProdutosAPI.csproj ./Produtos.ProdutosAPI/
-RUN dotnet restore ./Produtos.ProdutosAPI/ProdutosAPI.csproj 
+COPY ./Produtos.Contracts/Contracts.csproj ./Produtos.Contracts/
+
+COPY ./Produtos.ProdutosAPI/packages.lock.json ./Produtos.ProdutosAPI/
+COPY ./Produtos.Contracts/packages.lock.json ./Produtos.Contracts/
+
+RUN dotnet restore ./Produtos.ProdutosAPI/ProdutosAPI.csproj --locked-mode
 
 # Copia tudo pro container
 COPY . .
@@ -13,7 +19,7 @@ COPY . .
 # Vai até a pasta onde está o .csproj
 WORKDIR /src/
 
-RUN dotnet publish -c Release -o /app/out
+RUN dotnet publish ./Produtos.ProdutosAPI/ProdutosAPI.csproj -c Release -o /app/out --no-restore
 
 # Etapa 2 - Runtime (imagem leve)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
